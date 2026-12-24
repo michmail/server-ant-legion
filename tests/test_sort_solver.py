@@ -35,7 +35,7 @@ def test_sort_solver_accepts_already_solved_state():
 
 def test_sort_solver_rejects_unknown_colors():
     try:
-        solve_sort([["?", "a"], ["a", "?"]], capacity=2)
+        solve_sort([["z", "a"], ["a", "z"]], capacity=2)
     except ValueError as exc:
         assert "Неизвестный цвет" in str(exc)
     else:
