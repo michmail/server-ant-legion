@@ -13,7 +13,8 @@ VALIDATORS = {
     "trap": validate_trap,
     "calc": validate_calc,
     "flower": validate_flower,
-    "sort": validate_sort,\n    "hex": validate_hex,
+    "sort": validate_sort,
+    "hex": validate_hex,
 }
 SUPPORTED_TASKS = set(VALIDATORS)
 
