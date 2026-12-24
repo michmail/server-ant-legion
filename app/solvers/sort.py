@@ -47,16 +47,18 @@ def solve_sort(
     start = tuple(tuple(x) for x in flasks)
     if any(len(f) > capacity for f in start):
         raise ValueError("Колба превышает вместимость.")
-    if any(not isinstance(c, str) or c not in "abcdefghijklmn" for f in start for c in f):
-        raise ValueError("Для решения нужны известные цвета a–n; символ ? не поддерживается.")
+    if any(not isinstance(c, str) or c not in "abcdefghijklmn?" for f in start for c in f):
+        raise ValueError("Неизвестный цвет: допускаются a–n и ?.")
+    reveal = any("?" in flask for flask in start)
     counts: dict[str, int] = {}
     for flask in start:
         for color in flask:
-            counts[color] = counts.get(color, 0) + 1
-    if any(n != capacity for n in counts.values()):
+            if color != "?":
+                counts[color] = counts.get(color, 0) + 1
+    if not reveal and any(n != capacity for n in counts.values()):
         raise ValueError("Для каждого цвета должно быть ровно столько клеток, сколько вмещает одна колба.")
-    if _is_solved(start):
-        return {"ok": True, "status": "found", "moves": [], "nodes": 0}
+    if (_has_reveal(start) if reveal else _is_solved(start)):
+        return {"ok": True, "status": "found", "moves": [], "nodes": 0, "reveal": reveal}
 
     # Keep indexed states intact: moves refer to the browser's original flask
     # positions, so sorting/canonicalizing flasks would corrupt move indices.
@@ -73,7 +75,7 @@ def solve_sort(
         expanded += 1
         if expanded > max_nodes:
             return {"ok": False, "status": "limit", "moves": [], "nodes": expanded}
-        if _is_solved(state):
+        if (_has_reveal(state) if reveal else _is_solved(state)):
             goal_state = state
             break
 
@@ -82,6 +84,8 @@ def solve_sort(
             if not source:
                 continue
             color, run = _top_run(source)
+            if color == "?":
+                continue
             for j, target in enumerate(state):
                 if i == j or len(target) >= capacity:
                     continue
@@ -128,6 +132,7 @@ def solve_sort(
             raise RuntimeError("Внутренняя ошибка проверки плана.")
         del replay[source][-amount:]
         replay[target].extend([color] * amount)
-    if not _is_solved(tuple(tuple(f) for f in replay)):
+    final_state = tuple(tuple(f) for f in replay)
+    if not (_has_reveal(final_state) if reveal else _is_solved(final_state)):
         raise RuntimeError("План не прошёл финальную проверку.")
-    return {"ok": True, "status": "found", "moves": moves, "nodes": expanded}
+    return {"ok": True, "status": "found", "moves": moves, "nodes": expanded, "reveal": reveal}
