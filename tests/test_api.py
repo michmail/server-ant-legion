@@ -117,3 +117,26 @@ def test_hex_solver_endpoint():
     })
     assert response.status_code == 200
     assert response.json()["ok"] is True
+
+
+def test_capabilities_lists_all_solver_endpoints():
+    body = client.get('/capabilities').json()
+    assert set(body['solvers']) == {'sort','trap','tetra','flower','calc','hex'}
+
+
+def test_solver_endpoints_require_configured_api_token(monkeypatch):
+    import app.main as main_module
+    monkeypatch.setattr(main_module, 'API_TOKEN', 'test-secret')
+    payload = {'tier': 1, 'mode': 'buff', 'powerBuff': 10}
+    denied = client.post('/solve/calc', json=payload)
+    allowed = client.post('/solve/calc', json=payload, headers={'Authorization':'Bearer test-secret'})
+    assert denied.status_code == 401
+    assert allowed.status_code == 200
+
+
+def test_trap_create_mode_api():
+    response = client.post('/solve/trap', json={
+        'opened': ['.....'] * 5, 'mode': 'create', 'scheme': 1
+    })
+    assert response.status_code == 200
+    assert response.json()['scheme'] == 1
