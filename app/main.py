@@ -11,14 +11,11 @@ from PIL import Image, UnidentifiedImageError
 from io import BytesIO
 
 from app.recognition.pipeline import recognize, SUPPORTED_TASKS
-from app.recognition.contracts import validate_sort, validate_trap
+from app.recognition.contracts import validate_sort, validate_trap, validate_tetra, validate_flower, validate_calc
 from app.solvers.sort import solve_sort
 from app.solvers.trap import solve_trap_avoid, solve_trap_create
-from app.recognition.contracts import validate_tetra
 from app.solvers.tetra import solve_tetra
-from app.recognition.contracts import validate_flower
 from app.solvers.flower import analyze_flower
-from app.recognition.contracts import validate_calc
 from app.solvers.calc import calculate_buff
 from app.solvers.hex import solve_hex
 
