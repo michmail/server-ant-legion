@@ -136,11 +136,11 @@ def validate_sort(data: Any) -> dict[str, Any]:
         raise ValueError("sort: flasks должен быть массивом колб.")
     flasks = data["flasks"]
     cap = data.get("capacity", 4)
-    if not isinstance(cap, int) or not 2 <= cap <= 8 or not 2 <= len(flasks) <= 30:
+    if isinstance(cap, bool) or not isinstance(cap, int) or not 2 <= cap <= 8 or not 2 <= len(flasks) <= 30:
         raise ValueError("sort: неверное число колб или вместимость.")
     clean = []
     for flask in flasks:
-        if not isinstance(flask, list) or len(flask) > cap or any(c not in SORT_COLORS for c in flask):
+        if not isinstance(flask, list) or len(flask) > cap or any(not isinstance(color, str) or color not in SORT_COLORS for color in flask):
             raise ValueError("sort: неверное содержимое колбы.")
         clean.append(list(flask))
     return {"flasks": clean, "capacity": cap}
