@@ -13,7 +13,7 @@ from io import BytesIO
 from app.recognition.pipeline import recognize, SUPPORTED_TASKS
 from app.recognition.contracts import validate_sort, validate_trap
 from app.solvers.sort import solve_sort
-from app.solvers.trap import solve_trap_avoid
+from app.solvers.trap import solve_trap_avoid, solve_trap_create
 from app.recognition.contracts import validate_tetra
 from app.solvers.tetra import solve_tetra
 from app.recognition.contracts import validate_flower
@@ -152,8 +152,8 @@ async def solve_trap_request(
     _check_token(authorization)
     try:
         clean = validate_trap(payload)
-        if clean["mode"] != "avoid":
-            raise ValueError("Пока доступен только режим avoid для ловушек.")
+        if clean["mode"] == "create":
+            return solve_trap_create(clean["opened"], clean["scheme"], clean.get("types"))
         return solve_trap_avoid(clean["opened"])
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
