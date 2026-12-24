@@ -14,6 +14,10 @@ Responses follow the existing client envelope:
 
 Never return guessed board cells: the client applies `kind: reading` directly to the live game.
 
+## Browser client integration
+
+See [docs/CLIENT_INTEGRATION.md](docs/CLIENT_INTEGRATION.md) for the existing browser request/response contract, current task coverage, deployment settings, and safe integration sequence. The browser client repository remains unchanged.
+
 ## Run locally
 
 ```bash
