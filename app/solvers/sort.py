@@ -32,11 +32,6 @@ def _is_solved(state: tuple[tuple[str, ...], ...]) -> bool:
     return True
 
 
-def _state_key(state: tuple[tuple[str, ...], ...]) -> tuple[tuple[str, ...], ...]:
-    # Flasks are interchangeable; canonicalization removes symmetric states.
-    return tuple(sorted(state))
-
-
 def solve_sort(
     flasks: list[list[str]], capacity: int = 4, max_nodes: int = 150_000
 ) -> dict[str, Any]:
@@ -59,22 +54,23 @@ def solve_sort(
     if _is_solved(start):
         return {"ok": True, "status": "found", "moves": [], "nodes": 0}
 
+    # Keep indexed states intact: moves refer to the browser's original flask
+    # positions, so sorting/canonicalizing flasks would corrupt move indices.
     queue = deque([start])
-    parent: dict[tuple[tuple[str, ...], ...], tuple[tuple[tuple[str, ...], ...], list[int]] | None] = {
-        _state_key(start): None
-    }
-    states = {_state_key(start): start}
-    goal_key = None
+    parent: dict[
+        tuple[tuple[str, ...], ...],
+        tuple[tuple[tuple[str, ...], ...], list[int]] | None,
+    ] = {start: None}
+    goal_state = None
     expanded = 0
 
     while queue:
         state = queue.popleft()
-        state_key = _state_key(state)
         expanded += 1
         if expanded > max_nodes:
             return {"ok": False, "status": "limit", "moves": [], "nodes": expanded}
         if _is_solved(state):
-            goal_key = state_key
+            goal_state = state
             break
 
         seen_empty = False
@@ -82,9 +78,6 @@ def solve_sort(
             if not source:
                 continue
             color, run = _top_run(source)
-            if run == len(source):
-                # Moving a complete uniform flask to an empty flask is pointless.
-                pass
             for j, target in enumerate(state):
                 if i == j or len(target) >= capacity:
                     continue
@@ -92,6 +85,8 @@ def solve_sort(
                     if target[-1] != color:
                         continue
                 else:
+                    # Empty flasks are interchangeable for search expansion;
+                    # use the first available one to avoid duplicate branches.
                     if seen_empty:
                         continue
                     seen_empty = True
@@ -102,27 +97,26 @@ def solve_sort(
                 next_state[i] = source[:-amount]
                 next_state[j] = target + (color,) * amount
                 next_tuple = tuple(next_state)
-                key = _state_key(next_tuple)
-                if key in parent:
+                if next_tuple in parent:
                     continue
-                parent[key] = (state_key, [i, j, amount])
-                states[key] = next_tuple
+                parent[next_tuple] = (state, [i, j, amount])
                 queue.append(next_tuple)
 
-    if goal_key is None:
+    if goal_state is None:
         return {"ok": False, "status": "fail", "moves": [], "nodes": expanded}
 
     moves: list[list[int]] = []
-    cursor = goal_key
+    cursor = goal_state
     while parent[cursor] is not None:
         previous, move = parent[cursor]  # type: ignore[misc]
         moves.append(move)
         cursor = previous
     moves.reverse()
 
-    # Replay against original indexed state; canonical keys are only for deduplication.
     replay = [list(f) for f in start]
     for source, target, amount in moves:
+        if not (0 <= source < len(replay) and 0 <= target < len(replay)):
+            raise RuntimeError("Внутренняя ошибка проверки плана.")
         if source == target or amount < 1 or len(replay[target]) + amount > capacity:
             raise RuntimeError("Внутренняя ошибка проверки плана.")
         color, run = _top_run(tuple(replay[source]))
