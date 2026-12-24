@@ -112,3 +112,12 @@ async def recognize_image(
     if not result.ok:
         return {"kind": "done", "message": result.message}
     return {"kind": "reading", **(result.data or {})}
+
+
+@app.post("/solve/sort")
+async def solve_sort_request(payload: dict[str, Any]) -> dict[str, Any]:
+    try:
+        clean = validate_sort(payload)
+        return solve_sort(clean["flasks"], clean["capacity"])
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
