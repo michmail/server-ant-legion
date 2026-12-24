@@ -11,8 +11,9 @@ from PIL import Image, UnidentifiedImageError
 from io import BytesIO
 
 from app.recognition.pipeline import recognize, SUPPORTED_TASKS
-from app.recognition.contracts import validate_sort
+from app.recognition.contracts import validate_sort, validate_trap
 from app.solvers.sort import solve_sort
+from app.solvers.trap import solve_trap_avoid
 
 MAX_IMAGE_BYTES = 6 * 1024 * 1024
 MAX_BODY_BYTES = 9 * 1024 * 1024
@@ -119,5 +120,16 @@ async def solve_sort_request(payload: dict[str, Any]) -> dict[str, Any]:
     try:
         clean = validate_sort(payload)
         return solve_sort(clean["flasks"], clean["capacity"])
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/solve/trap")
+async def solve_trap_request(payload: dict[str, Any]) -> dict[str, Any]:
+    try:
+        clean = validate_trap(payload)
+        if clean["mode"] != "avoid":
+            raise ValueError("Пока доступен только режим avoid для ловушек.")
+        return solve_trap_avoid(clean["opened"])
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
