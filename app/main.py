@@ -42,6 +42,12 @@ app.add_middleware(
 )
 
 
+
+
+def _check_token(authorization: str | None) -> None:
+    if API_TOKEN and authorization != f"Bearer {API_TOKEN}":
+        raise HTTPException(status_code=401, detail="Неверный или отсутствующий токен.")
+
 @app.get("/")
 async def root() -> dict[str, Any]:
     return {
@@ -59,6 +65,14 @@ async def capabilities() -> dict[str, Any]:
         "tasks": sorted(SUPPORTED_TASKS),
         "recognition_calibrated": False,
         "payload_validation": True,
+        "solvers": {
+            "sort": "/solve/sort",
+            "trap": "/solve/trap",
+            "tetra": "/solve/tetra",
+            "flower": "/solve/flower",
+            "calc": "/solve/calc",
+            "hex": "/solve/hex",
+        },
     }
 
 
@@ -73,10 +87,7 @@ async def recognize_image(
     authorization: str | None = Header(default=None),
     x_device: str | None = Header(default=None),
 ) -> dict[str, Any]:
-    if API_TOKEN:
-        expected = f"Bearer {API_TOKEN}"
-        if authorization != expected:
-            raise HTTPException(status_code=401, detail="Неверный или отсутствующий токен.")
+    _check_token(authorization)
 
     raw = await request.body()
     if len(raw) > MAX_BODY_BYTES:
@@ -123,7 +134,10 @@ async def recognize_image(
 
 
 @app.post("/solve/sort")
-async def solve_sort_request(payload: dict[str, Any]) -> dict[str, Any]:
+async def solve_sort_request(
+    payload: dict[str, Any], authorization: str | None = Header(default=None)
+) -> dict[str, Any]:
+    _check_token(authorization)
     try:
         clean = validate_sort(payload)
         return solve_sort(clean["flasks"], clean["capacity"])
@@ -132,7 +146,10 @@ async def solve_sort_request(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 @app.post("/solve/trap")
-async def solve_trap_request(payload: dict[str, Any]) -> dict[str, Any]:
+async def solve_trap_request(
+    payload: dict[str, Any], authorization: str | None = Header(default=None)
+) -> dict[str, Any]:
+    _check_token(authorization)
     try:
         clean = validate_trap(payload)
         if clean["mode"] != "avoid":
@@ -143,7 +160,10 @@ async def solve_trap_request(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 @app.post("/solve/tetra")
-async def solve_tetra_request(payload: dict[str, Any]) -> dict[str, Any]:
+async def solve_tetra_request(
+    payload: dict[str, Any], authorization: str | None = Header(default=None)
+) -> dict[str, Any]:
+    _check_token(authorization)
     try:
         clean = validate_tetra(payload)
         return solve_tetra(clean["board"], clean["pieces"])
@@ -152,7 +172,10 @@ async def solve_tetra_request(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 @app.post("/solve/flower")
-async def solve_flower_request(payload: dict[str, Any]) -> dict[str, Any]:
+async def solve_flower_request(
+    payload: dict[str, Any], authorization: str | None = Header(default=None)
+) -> dict[str, Any]:
+    _check_token(authorization)
     try:
         clean = validate_flower(payload)
         if "board" not in clean:
@@ -163,7 +186,10 @@ async def solve_flower_request(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 @app.post("/solve/calc")
-async def solve_calc_request(payload: dict[str, Any]) -> dict[str, Any]:
+async def solve_calc_request(
+    payload: dict[str, Any], authorization: str | None = Header(default=None)
+) -> dict[str, Any]:
+    _check_token(authorization)
     try:
         clean = validate_calc(payload)
         return calculate_buff(clean)
@@ -172,7 +198,10 @@ async def solve_calc_request(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 @app.post("/solve/hex")
-async def solve_hex_request(payload: dict[str, Any]) -> dict[str, Any]:
+async def solve_hex_request(
+    payload: dict[str, Any], authorization: str | None = Header(default=None)
+) -> dict[str, Any]:
+    _check_token(authorization)
     try:
         return solve_hex(payload)
     except ValueError as exc:
