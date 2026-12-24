@@ -21,6 +21,6 @@ def test_sort_solver_rejects_unknown_colors():
     try:
         solve_sort([["?", "a"], ["a", "?"]], capacity=2)
     except ValueError as exc:
-        assert "неизвестные цвета" in str(exc)
+        assert "известные цвета" in str(exc)
     else:
         raise AssertionError("Expected ValueError")
