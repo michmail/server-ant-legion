@@ -100,3 +100,20 @@ def test_calc_solver_endpoint():
 def test_flower_rejects_unstructured_cell():
     response = client.post("/solve/flower", json={"board": [[]] * 35})
     assert response.status_code == 400
+
+
+def test_hex_solver_endpoint():
+    cells = []
+    radius = 2
+    for q in range(-radius, radius + 1):
+        for r in range(max(-radius, -q-radius), min(radius, -q+radius) + 1):
+            d = max(abs(q), abs(r), abs(-q-r))
+            st = "open"
+            if d == radius:
+                st = "locked" if q == 0 or r == 0 or q+r == 0 else "hidden"
+            cells.append({"q":q,"r":r,"st":st,"stack":[]})
+    response = client.post("/solve/hex", json={
+        "radius": radius, "cells": cells, "tray": [[0,0],[1,1],[2,2]]
+    })
+    assert response.status_code == 200
+    assert response.json()["ok"] is True
