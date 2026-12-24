@@ -58,7 +58,10 @@ def solve_sort(
     if not reveal and any(n != capacity for n in counts.values()):
         raise ValueError("Для каждого цвета должно быть ровно столько клеток, сколько вмещает одна колба.")
     if (_has_reveal(start) if reveal else _is_solved(start)):
-        return {"ok": True, "status": "found", "moves": [], "nodes": 0, "reveal": reveal}
+        result = {"ok": True, "status": "found", "moves": [], "nodes": 0}
+        if reveal:
+            result["reveal"] = True
+        return result
 
     # Keep indexed states intact: moves refer to the browser's original flask
     # positions, so sorting/canonicalizing flasks would corrupt move indices.
@@ -135,4 +138,7 @@ def solve_sort(
     final_state = tuple(tuple(f) for f in replay)
     if not (_has_reveal(final_state) if reveal else _is_solved(final_state)):
         raise RuntimeError("План не прошёл финальную проверку.")
-    return {"ok": True, "status": "found", "moves": moves, "nodes": expanded, "reveal": reveal}
+    result = {"ok": True, "status": "found", "moves": moves, "nodes": expanded}
+    if reveal:
+        result["reveal"] = True
+    return result
