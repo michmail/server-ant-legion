@@ -23,7 +23,9 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Health: `GET /health`; API info: `GET /`.
+Health: `GET /health`; API info: `GET /`; capabilities: `GET /capabilities`.
+
+The deterministic flask solver is available at `POST /solve/sort`. Send JSON with `flasks` (arrays ordered bottom-to-top) and optional `capacity` (default 4). Colors use the client's `a`–`n` codes. The response contains moves as `[from_index, to_index, count]`. Unknown (`?`) cells are not solvable by this endpoint.
 
 ## Deployment
 
