@@ -1,0 +1,34 @@
+# Ant Legion Helper — backend
+
+API backend for the existing Ant Legion Helper client. The client repository is read-only; all backend work lives here.
+
+## Client contract
+
+The current client sends `POST /` with JSON:
+`{ v: 1, task, fmt: "data", goal: "auto", step: 1, recent: [], image: "<base64 JPEG>" }`
+and optional `Authorization: Bearer ...` and `X-Device` headers.
+
+Responses follow the existing client envelope:
+- `{ "kind": "reading", ...task fields... }` only when a recognizer can produce a validated result.
+- `{ "kind": "done", "message": "..." }` when the screenshot cannot be safely interpreted.
+
+Never return guessed board cells: the client applies `kind: reading` directly to the live game.
+
+## Run locally
+
+```bash
+python -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+Health: `GET /health`; API info: `GET /`.
+
+## Deployment
+
+A Render Blueprint is provided in `render.yaml`. Create a new Web Service from this repository and deploy the blueprint. Once deployed, its service URL is the client API URL. The existing site configuration is intentionally not changed; its owner must enter that URL in `ALH_CONFIG.ai` to enable the client button.
+
+## Recognition status
+
+The protocol and validation layer are implemented. Screenshot recognition is deliberately fail-closed until game-specific image fixtures and calibration are available. No external/paid AI service is used. A successful health check does not mean screenshot recognition is complete.
