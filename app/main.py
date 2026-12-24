@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image, UnidentifiedImageError
 from io import BytesIO
 
-from app.recognition.pipeline import recognize
+from app.recognition.pipeline import recognize, SUPPORTED_TASKS
 
 MAX_IMAGE_BYTES = 6 * 1024 * 1024
 MAX_BODY_BYTES = 9 * 1024 * 1024
@@ -40,6 +40,15 @@ async def root() -> dict[str, Any]:
         "status": "online",
         "recognition": "calibration-required",
         "health": "/health",
+    }
+
+
+@app.get("/capabilities")
+async def capabilities() -> dict[str, Any]:
+    return {
+        "tasks": sorted(SUPPORTED_TASKS),
+        "recognition_calibrated": False,
+        "payload_validation": True,
     }
 
 
