@@ -25,7 +25,7 @@ uvicorn app.main:app --reload
 
 Health: `GET /health`; API info: `GET /`; capabilities: `GET /capabilities`.
 
-Available deterministic game endpoints:\n- `POST /solve/sort` — flask sorting.\n- `POST /solve/trap` — trap avoidance hint.\n- `POST /solve/tetra` — sequential placements for up to three Tetra pieces.\n- `POST /solve/flower` — board combination and bonus analysis.\n- `POST /solve/calc` — troop training time/buff calculation.\n\nThe deterministic flask solver is available at `POST /solve/sort`. Send JSON with `flasks` (arrays ordered bottom-to-top) and optional `capacity` (default 4). Colors use the client's `a`–`n` codes. The response contains moves as `[from_index, to_index, count]`. Unknown (`?`) cells are not solvable by this endpoint.
+Available deterministic game endpoints:\n- `POST /solve/sort` — flask sorting.\n- `POST /solve/trap` — trap avoidance hint.\n- `POST /solve/tetra` — sequential placements for up to three Tetra pieces.\n- `POST /solve/flower` — board combination and bonus analysis.\n- `POST /solve/calc` — troop training time/buff calculation.\n- `POST /solve/hex` — best move in the hex tile-merging game.\n\nThe deterministic flask solver is available at `POST /solve/sort`. Send JSON with `flasks` (arrays ordered bottom-to-top) and optional `capacity` (default 4). Colors use the client's `a`–`n` codes. The response contains moves as `[from_index, to_index, count]`. Unknown (`?`) cells are not solvable by this endpoint.
 
 ## Deployment
 
@@ -33,4 +33,4 @@ A Render Blueprint is provided in `render.yaml`. Create a new Web Service from t
 
 ## Recognition status
 
-The protocol, validation layer, and deterministic solvers for sort, trap avoidance, Tetra, flower combinations, and the troop calculator are implemented. Screenshot recognition is deliberately fail-closed until game-specific image fixtures and calibration are available. No external/paid AI service is used. A successful health check does not mean screenshot recognition is complete.
+The protocol, validation layer, and deterministic solvers for sort (including hidden-color reveal), trap avoidance, Tetra, flower combinations, troop calculator, and hex tile merging are implemented. Screenshot recognition is deliberately fail-closed until game-specific image fixtures and calibration are available. No external/paid AI service is used. A successful health check does not mean screenshot recognition is complete.
