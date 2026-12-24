@@ -135,6 +135,49 @@ def validate_calc(data: Any) -> dict[str, Any]:
     return result
 
 
+
+def validate_adv(data: Any) -> dict[str, Any]:
+    if not isinstance(data, dict):
+        raise ValueError("adv: ответ должен быть объектом.")
+    enemies = data.get("enemies")
+    if not isinstance(enemies, list) or len(enemies) != 9:
+        raise ValueError("adv: нужно распознать 9 позиций строя.")
+    allowed = {"", "scout", "fighter", "shooter"}
+    clean = [str(x).strip().lower() for x in enemies]
+    if any(x not in allowed for x in clean):
+        raise ValueError("adv: неизвестный тип муравья.")
+    boss = data.get("boss", False)
+    if not isinstance(boss, bool):
+        raise ValueError("adv: boss должен быть логическим значением.")
+    return {"enemies": clean, "boss": boss}
+
+
+def validate_amber(data: Any) -> dict[str, Any]:
+    if not isinstance(data, dict):
+        raise ValueError("amber: ответ должен быть объектом.")
+    kind = data.get("type")
+    progress = data.get("progress")
+    if isinstance(kind, bool) or not isinstance(kind, int) or not 0 <= kind <= 2:
+        raise ValueError("amber: type должен быть от 0 до 2.")
+    if isinstance(progress, bool) or not isinstance(progress, (int, float)) or not math.isfinite(progress) or not 0 <= progress <= 100:
+        raise ValueError("amber: progress должен быть от 0 до 100.")
+    return {"type": kind, "progress": float(progress)}
+
+
+def validate_legacy(data: Any) -> dict[str, Any]:
+    if not isinstance(data, dict):
+        raise ValueError("legacy: ответ должен быть объектом.")
+    names = data.get("names")
+    if not isinstance(names, list) or not names or len(names) > 100:
+        raise ValueError("legacy: нужен список названий наследий.")
+    clean = []
+    for name in names:
+        if not isinstance(name, str) or not name.strip() or len(name.strip()) > 120:
+            raise ValueError("legacy: некорректное название наследия.")
+        clean.append(name.strip())
+    return {"names": clean}
+
+
 def validate_sort(data: Any) -> dict[str, Any]:
     if not isinstance(data, dict) or not isinstance(data.get("flasks"), list):
         raise ValueError("sort: flasks должен быть массивом колб.")
