@@ -5,3 +5,8 @@ services:
     plan: free
     healthCheckPath: /health
     autoDeploy: true
+    envVars:
+      - key: API_TOKEN
+        sync: false
+      - key: CORS_ORIGINS
+        value: "*"
