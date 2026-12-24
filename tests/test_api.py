@@ -65,3 +65,38 @@ def test_sort_solver_endpoint():
 def test_sort_solver_endpoint_rejects_invalid_state():
     response = client.post("/solve/sort", json={"flasks": [["a", "b"]], "capacity": 4})
     assert response.status_code == 400
+
+
+def test_trap_solver_endpoint():
+    response = client.post("/solve/trap", json={"opened": ["....."] * 5, "mode": "avoid"})
+    assert response.status_code == 200
+    assert response.json()["cell"] == {"row": 0, "col": 0}
+
+
+def test_tetra_solver_endpoint():
+    response = client.post("/solve/tetra", json={
+        "board": ["000000000"] * 9,
+        "pieces": [["1"], ["1"], ["1"]],
+    })
+    assert response.status_code == 200
+    assert [p["status"] for p in response.json()["placements"]] == ["placed"] * 3
+
+
+def test_flower_solver_endpoint():
+    board = ["red", "yellow", "purple"] + [None] * 32
+    response = client.post("/solve/flower", json={"board": board})
+    assert response.status_code == 200
+    assert response.json()["used_combinations"] == [1]
+
+
+def test_calc_solver_endpoint():
+    response = client.post("/solve/calc", json={
+        "tier": 1, "mode": "time", "buildTimeSec": 30, "speedupHours": 1
+    })
+    assert response.status_code == 200
+    assert response.json()["units"] == 120
+
+
+def test_flower_rejects_unstructured_cell():
+    response = client.post("/solve/flower", json={"board": [[]] * 35})
+    assert response.status_code == 400
