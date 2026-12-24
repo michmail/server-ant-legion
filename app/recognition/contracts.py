@@ -6,6 +6,7 @@ accept future recognizer output without sending malformed states to the site.
 from __future__ import annotations
 
 from typing import Any
+import math
 
 
 BOARD_MARKS = set("1#Xx0.")
@@ -87,7 +88,7 @@ def validate_flower(data: Any) -> dict[str, Any]:
             board = list(board)
         if not isinstance(board, list) or len(board) != 35:
             raise ValueError("flower: доска должна содержать 35 клеток.")
-        if any(cell not in FLOWER_COLORS | {"", None, "."} for cell in board):
+        if any(not (cell is None or isinstance(cell, str) and cell in FLOWER_COLORS | {"", "."}) for cell in board):
             raise ValueError("flower: неизвестный цвет клетки.")
         result["board"] = [None if cell in {"", ".", None} else cell for cell in board]
     unit = data.get("unit")
@@ -123,7 +124,7 @@ def validate_calc(data: Any) -> dict[str, Any]:
     numeric = {"buildTimeSec", "food", "leaves", "water", "mushrooms", "speedupHours", "powerBuff"}
     for key in numeric & data.keys():
         value = data[key]
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
             raise ValueError(f"calc: некорректное значение {key}.")
         result[key] = value
     if not result:
