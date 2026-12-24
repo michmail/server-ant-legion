@@ -49,3 +49,20 @@ def test_sort_solver_keeps_original_flask_indices_with_symmetric_empty_flasks():
     final_state = replay(flasks, result["moves"], 2)
     assert all(not flask or len(set(flask)) == 1 for flask in final_state)
     assert sum(bool(flask) for flask in final_state) == 2
+
+
+def test_sort_solver_supports_reveal_mode_for_unknown_top():
+    flasks = [["?", "a"], ["b", "b"], ["a", "b"], []]
+    result = solve_sort(flasks, capacity=2)
+    assert result["ok"] is True
+    assert result["status"] == "found"
+    assert result["reveal"] is True
+    final_state = replay(flasks, result["moves"], 2)
+    assert any(flask and flask[-1] == "?" for flask in final_state)
+
+
+def test_sort_solver_returns_immediately_when_unknown_is_already_on_top():
+    result = solve_sort([["a", "?"], ["b", "b"], []], capacity=2)
+    assert result["ok"] is True
+    assert result["moves"] == []
+    assert result["reveal"] is True
