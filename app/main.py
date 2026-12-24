@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image, UnidentifiedImageError
 from io import BytesIO
 
-from app.recognition.pipeline import recognize, SUPPORTED_TASKS
+from app.recognition.pipeline import recognize, SUPPORTED_TASKS\nfrom app.recognition.contracts import validate_sort\nfrom app.solvers.sort import solve_sort
 
 MAX_IMAGE_BYTES = 6 * 1024 * 1024
 MAX_BODY_BYTES = 9 * 1024 * 1024
