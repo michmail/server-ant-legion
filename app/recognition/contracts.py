@@ -62,9 +62,12 @@ def validate_trap(data: Any) -> dict[str, Any]:
     result: dict[str, Any] = {"opened": opened, "mode": mode}
     if mode == "create":
         scheme = data.get("scheme")
-        if not isinstance(scheme, int) or not 1 <= scheme <= 100:
+        if not isinstance(scheme, int) or isinstance(scheme, bool) or not 1 <= scheme <= 8:
             raise ValueError("trap: некорректный номер схемы.")
         result["scheme"] = scheme
+        types = data.get("types")
+        if types is not None:
+            result["types"] = _matrix(types, 5, 5, "types", {"a", "t", "e"})
     return result
 
 
