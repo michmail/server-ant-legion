@@ -48,4 +48,4 @@ def test_sort_contract():
 
 def test_rejects_unknown_task():
     with pytest.raises(ValueError):
-        validate_recognized_payload("hex", {})
+        validate_recognized_payload("unknown-game", {})
