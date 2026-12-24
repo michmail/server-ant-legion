@@ -41,7 +41,7 @@ A Render Blueprint is provided in `render.yaml`. Create a new Web Service from t
 
 ## Recognition status
 
-The protocol, validation layer, and deterministic solvers for sort (including hidden-color reveal), trap avoidance, Tetra, flower combinations, troop calculator, and hex tile merging are implemented. Screenshot recognition is deliberately fail-closed until game-specific image fixtures and calibration are available. No external/paid AI service is used. A successful health check does not mean screenshot recognition is complete.
+The protocol, validation layer, and deterministic solvers for sort (including hidden-color reveal), trap avoid/create, Tetra, flower combinations, troop calculator, and hex tile merging are implemented. Screenshot recognition is deliberately fail-closed until game-specific image fixtures and calibration are available. No external/paid AI service is used. A successful health check does not mean screenshot recognition is complete.
 
 ## Security and deployment configuration
 
