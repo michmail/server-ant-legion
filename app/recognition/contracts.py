@@ -145,3 +145,9 @@ def validate_sort(data: Any) -> dict[str, Any]:
             raise ValueError("sort: неверное содержимое колбы.")
         clean.append(list(flask))
     return {"flasks": clean, "capacity": cap}
+
+
+def validate_hex(data: Any) -> dict[str, Any]:
+    if not isinstance(data, dict):
+        raise ValueError("hex: ответ должен быть объектом.")
+    return data
