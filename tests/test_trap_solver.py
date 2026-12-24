@@ -36,3 +36,7 @@ def test_trap_create_mode_rejects_unknown_scheme():
         pass
     else:
         raise AssertionError('Expected ValueError')
+
+def test_trap_create_mode_completes_existing_four_cell_line_first():
+    result = solve_trap_create(['1111.', '.....', '.....', '.....', '.....'], 1)
+    assert result['cell'] == {'row': 0, 'col': 4}
