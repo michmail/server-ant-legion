@@ -20,6 +20,7 @@ from app.recognition.contracts import validate_flower
 from app.solvers.flower import analyze_flower
 from app.recognition.contracts import validate_calc
 from app.solvers.calc import calculate_buff
+from app.solvers.hex import solve_hex
 
 MAX_IMAGE_BYTES = 6 * 1024 * 1024
 MAX_BODY_BYTES = 9 * 1024 * 1024
@@ -166,5 +167,13 @@ async def solve_calc_request(payload: dict[str, Any]) -> dict[str, Any]:
     try:
         clean = validate_calc(payload)
         return calculate_buff(clean)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/solve/hex")
+async def solve_hex_request(payload: dict[str, Any]) -> dict[str, Any]:
+    try:
+        return solve_hex(payload)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
