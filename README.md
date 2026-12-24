@@ -39,13 +39,11 @@ Available deterministic game endpoints:
 
 The deterministic flask solver is available at `POST /solve/sort`. Send JSON with `flasks` (arrays ordered bottom-to-top) and optional `capacity` (default 4). Colors use the client's `a`–`n` codes. The response contains moves as `[from_index, to_index, count]`. When `?` is present, the endpoint returns moves up to the first reveal of a hidden color; after updating the color, submit the state again to continue solving.
 
-## Deployment
-
-A Render Blueprint is provided in `render.yaml`. Create a new Web Service from this repository and deploy the blueprint. Once deployed, its service URL is the client API URL. The existing site configuration is intentionally not changed; its owner must enter that URL in `ALH_CONFIG.ai` to enable the client button.
-
 ## Recognition status
 
 The protocol, validation layer, and deterministic solvers for sort (including hidden-color reveal), trap avoid/create, Tetra, flower combinations, troop calculator, and hex tile merging are implemented. Screenshot recognition is deliberately fail-closed until game-specific image fixtures and calibration are available. No external/paid AI service is used. A successful health check does not mean screenshot recognition is complete.
+
+The public Flower Board helper page provides three preloaded 35-cell arrangements. They are stored in `tests/fixtures/flower_public_reference.json` and used by `tests/test_public_flower_fixtures.py` as deterministic solver regression cases. These are structured reference states, **not game screenshots** and **not OCR calibration data**. The fixture records its public source URL and provenance.
 
 ## Security and deployment configuration
 
