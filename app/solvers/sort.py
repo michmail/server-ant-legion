@@ -21,6 +21,10 @@ def _top_run(flask: tuple[str, ...]) -> tuple[str, int]:
     return color, n
 
 
+def _has_reveal(state: tuple[tuple[str, ...], ...]) -> bool:
+    return any(flask and flask[-1] == "?" for flask in state)
+
+
 def _is_solved(state: tuple[tuple[str, ...], ...]) -> bool:
     seen: set[str] = set()
     for flask in state:
