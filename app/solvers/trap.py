@@ -96,7 +96,7 @@ def solve_trap_create(opened: list[str], scheme_id: int, types: list[str] | None
         for col in range(5):
             if board[row][col]:
                 continue
-            score = 0.0
+            score = 10000000 if any((row,col) in cells and sum(board[r][c] for r,c in cells) == 4 for _,_,cells in lines) else 0.0
             for kind, idx, cells in lines:
                 if (row,col) not in cells or (kind,idx) in completed:
                     continue
