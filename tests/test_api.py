@@ -40,3 +40,11 @@ def test_rejects_bad_base64():
 def test_rejects_unknown_version():
     response = client.post("/", json={"v": 2, "task": "tetra", "image": png_base64()})
     assert response.status_code == 400
+
+
+def test_capabilities_lists_supported_contracts():
+    response = client.get("/capabilities")
+    assert response.status_code == 200
+    body = response.json()
+    assert {"tetra", "trap", "calc", "flower", "sort"} <= set(body["tasks"])
+    assert body["recognition_calibrated"] is False
