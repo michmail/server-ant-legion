@@ -48,3 +48,20 @@ def test_capabilities_lists_supported_contracts():
     body = response.json()
     assert {"tetra", "trap", "calc", "flower", "sort"} <= set(body["tasks"])
     assert body["recognition_calibrated"] is False
+
+
+def test_sort_solver_endpoint():
+    response = client.post("/solve/sort", json={
+        "flasks": [["a", "a", "b", "b"], ["b", "b", "a", "a"], [], []],
+        "capacity": 4,
+    })
+    assert response.status_code == 200
+    body = response.json()
+    assert body["ok"] is True
+    assert body["status"] == "found"
+    assert body["moves"]
+
+
+def test_sort_solver_endpoint_rejects_invalid_state():
+    response = client.post("/solve/sort", json={"flasks": [["a", "b"]], "capacity": 4})
+    assert response.status_code == 400
