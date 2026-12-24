@@ -46,6 +46,35 @@ def test_sort_contract():
     assert len(result["flasks"]) == 3
 
 
+
+def test_adv_contract():
+    result = validate_recognized_payload("adv", {
+        "enemies": ["fighter", "shooter", "scout", "", "fighter", "", "scout", "", "shooter"],
+        "boss": True,
+    })
+    assert len(result["enemies"]) == 9
+    assert result["boss"] is True
+
+
+def test_amber_contract():
+    result = validate_recognized_payload("amber", {"type": 2, "progress": 55})
+    assert result == {"type": 2, "progress": 55.0}
+
+
+def test_legacy_contract():
+    result = validate_recognized_payload("legacy", {"names": ["Наследие A", "Наследие B"]})
+    assert result["names"] == ["Наследие A", "Наследие B"]
+
+
+def test_new_task_contracts_reject_invalid_data():
+    with pytest.raises(ValueError):
+        validate_recognized_payload("adv", {"enemies": ["fighter"]})
+    with pytest.raises(ValueError):
+        validate_recognized_payload("amber", {"type": 4, "progress": 101})
+    with pytest.raises(ValueError):
+        validate_recognized_payload("legacy", {"names": [""]})
+
+
 def test_rejects_unknown_task():
     with pytest.raises(ValueError):
         validate_recognized_payload("unknown-game", {})
