@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from app.recognition.contracts import (
-    validate_calc, validate_flower, validate_sort, validate_tetra, validate_trap, validate_hex,
+    validate_adv, validate_amber, validate_calc, validate_flower, validate_legacy, validate_sort, validate_tetra, validate_trap, validate_hex,
 )
 
 VALIDATORS = {
@@ -15,6 +15,9 @@ VALIDATORS = {
     "flower": validate_flower,
     "sort": validate_sort,
     "hex": validate_hex,
+    "adv": validate_adv,
+    "amber": validate_amber,
+    "legacy": validate_legacy,
 }
 SUPPORTED_TASKS = set(VALIDATORS)
 
