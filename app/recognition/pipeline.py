@@ -1,16 +1,21 @@
-"""Fail-closed screenshot recognition entry point.
-
-Game-specific computer-vision adapters must return a validated payload before
-it can be sent to the browser. Until calibrated against real screenshots,
-this module intentionally refuses to invent board states.
-"""
+"""Fail-closed screenshot recognition entry point."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any
 
+from app.recognition.contracts import (
+    validate_calc, validate_flower, validate_sort, validate_tetra, validate_trap,
+)
 
-SUPPORTED_TASKS = {"tetra", "trap", "calc", "flower"}
+VALIDATORS = {
+    "tetra": validate_tetra,
+    "trap": validate_trap,
+    "calc": validate_calc,
+    "flower": validate_flower,
+    "sort": validate_sort,
+}
+SUPPORTED_TASKS = set(VALIDATORS)
 
 
 @dataclass
@@ -20,13 +25,21 @@ class RecognitionResult:
     message: str = ""
 
 
+def validate_recognized_payload(task: str, data: Any) -> dict[str, Any]:
+    """Validate recognizer output against the browser's documented input contract."""
+    validator = VALIDATORS.get(task)
+    if validator is None:
+        raise ValueError(f"Задача «{task}» пока не поддерживается сервером.")
+    return validator(data)
+
+
 def recognize(task: str, image_bytes: bytes) -> RecognitionResult:
     if task not in SUPPORTED_TASKS:
         return RecognitionResult(False, message=f"Задача «{task}» пока не поддерживается сервером.")
     if not image_bytes:
         return RecognitionResult(False, message="Получен пустой скриншот.")
-    # Recognition must be calibrated per game. Returning fabricated cells would
-    # overwrite the user's current board, so unknown images are rejected.
+    # Image-to-state recognition is deliberately postponed until reference
+    # screenshots are supplied and each game's visual layout is calibrated.
     return RecognitionResult(
         False,
         message=(
