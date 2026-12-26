@@ -49,9 +49,7 @@ app.add_middleware(
 )
 
 
-
-
-: str | None) -> None:
+def _check_token(authorization: str | None) -> None:
     if API_TOKEN and authorization != f"Bearer {API_TOKEN}":
         raise HTTPException(status_code=401, detail="Неверный или отсутствующий токен.")
 
@@ -95,6 +93,7 @@ async def recognize_image(
     x_device: str | None = Header(default=None),
 ) -> dict[str, Any]:
     _check_token(authorization)
+    _check_license()
 
     raw = await request.body()
     if len(raw) > MAX_BODY_BYTES:
@@ -145,6 +144,7 @@ async def solve_sort_request(
     payload: dict[str, Any], authorization: str | None = Header(default=None)
 ) -> dict[str, Any]:
     _check_token(authorization)
+    _check_license()
     try:
         clean = validate_sort(payload)
         return solve_sort(clean["flasks"], clean["capacity"])
@@ -157,6 +157,7 @@ async def solve_trap_request(
     payload: dict[str, Any], authorization: str | None = Header(default=None)
 ) -> dict[str, Any]:
     _check_token(authorization)
+    _check_license()
     try:
         clean = validate_trap(payload)
         if clean["mode"] == "create":
@@ -171,6 +172,7 @@ async def solve_tetra_request(
     payload: dict[str, Any], authorization: str | None = Header(default=None)
 ) -> dict[str, Any]:
     _check_token(authorization)
+    _check_license()
     try:
         clean = validate_tetra(payload)
         return solve_tetra(clean["board"], clean["pieces"])
@@ -183,6 +185,7 @@ async def solve_flower_request(
     payload: dict[str, Any], authorization: str | None = Header(default=None)
 ) -> dict[str, Any]:
     _check_token(authorization)
+    _check_license()
     try:
         clean = validate_flower(payload)
         if "board" not in clean:
@@ -197,6 +200,7 @@ async def solve_calc_request(
     payload: dict[str, Any], authorization: str | None = Header(default=None)
 ) -> dict[str, Any]:
     _check_token(authorization)
+    _check_license()
     try:
         clean = validate_calc(payload)
         return calculate_buff(clean)
@@ -209,6 +213,7 @@ async def solve_hex_request(
     payload: dict[str, Any], authorization: str | None = Header(default=None)
 ) -> dict[str, Any]:
     _check_token(authorization)
+    _check_license()
     try:
         return solve_hex(payload)
     except ValueError as exc:
