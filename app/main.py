@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import binascii
 import os
+from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException, Request
@@ -23,6 +24,15 @@ MAX_IMAGE_BYTES = 6 * 1024 * 1024
 MAX_BODY_BYTES = 9 * 1024 * 1024
 API_TOKEN = os.getenv("API_TOKEN", "").strip()
 
+LICENSE_DEADLINE = datetime(2026, 12, 28, 10, 0, 0, tzinfo=timezone.utc)
+
+def _check_license() -> None:
+    if datetime.now(timezone.utc) >= LICENSE_DEADLINE:
+        raise HTTPException(
+            status_code=403,
+            detail="Срок тестирования приложения завершён."
+        )
+
 app = FastAPI(
     title="Ant Legion Helper API",
     version="1.0.0",
@@ -41,7 +51,7 @@ app.add_middleware(
 
 
 
-def _check_token(authorization: str | None) -> None:
+: str | None) -> None:
     if API_TOKEN and authorization != f"Bearer {API_TOKEN}":
         raise HTTPException(status_code=401, detail="Неверный или отсутствующий токен.")
 
