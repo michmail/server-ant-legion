@@ -86,6 +86,19 @@ async def health() -> dict[str, str]:
     return {"status": "ok", "service": "server-ant-legion"}
 
 
+@app.get("/license/status")
+async def license_status() -> dict[str, Any]:
+    now = datetime.now(timezone.utc)
+    active = now < LICENSE_DEADLINE
+    return {
+        "status": "active" if active else "expired",
+        "allowed": active,
+        "server_time": now.isoformat(),
+        "expires_at": LICENSE_DEADLINE.isoformat(),
+        "timezone": "Europe/Moscow",
+    }
+
+
 @app.post("/")
 async def recognize_image(
     request: Request,
